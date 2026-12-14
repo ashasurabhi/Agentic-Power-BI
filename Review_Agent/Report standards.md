@@ -39,7 +39,7 @@ Palette:
 | Good (on target) | Green | #2E7D32 |
 | Bad (below target) | Red | #C62828 |
 
-Fonts: Segoe UI Semibold for titles, Segoe UI for everything else. Page title 20, visual titles 12, labels 10, KPI card values 20.
+Fonts: Segoe UI Semibold for titles, Segoe UI for everything else. Page title 20, visual titles 12 (Segoe UI Semibold), visual subtitles 10 (Segoe UI, Slate), labels 10, KPI card values 20. Set title and subtitle sizes in the theme, not on each visual.
 
 Green and red are only for good and bad against a target, never normal series colours.
 
@@ -65,8 +65,10 @@ Theme file (Report Theme.json):
     "page": { "*": { "background": [{ "color": { "solid": { "color": "#F2F4F7" } }, "transparency": 0 }] } },
     "*": { "*": {
       "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
-      "border": [{ "show": false }],
-      "dropShadow": [{ "show": false }]
+      "border": [{ "show": true, "color": { "solid": { "color": "#D9DEE5" } }, "radius": 6 }],
+      "dropShadow": [{ "show": false }],
+      "title": [{ "fontFamily": "Segoe UI Semibold", "fontSize": 12, "bold": false, "fontColor": { "solid": { "color": "#0B2545" } } }],
+      "subTitle": [{ "fontFamily": "Segoe UI", "fontSize": 10, "fontColor": { "solid": { "color": "#5C677D" } } }]
     } },
     "cardVisual": { "*": {
       "title": [{ "heading": "Heading3", "fontFamily": "Segoe UI Semibold", "fontSize": 12, "bold": false, "fontColor": { "solid": { "color": "#0B2545" } } }]
@@ -151,6 +153,7 @@ Rules:
 | RD12 | Low | Currency on cards as $4.2M or $350K, full values in tables. Percentages to one decimal place |
 | RD13 | Low | Dates as 01 Dec 2026. Financial year labels as FY27 (Jul 2026 to Jun 2027) |
 | RD14 | Low | No 3D visuals, gradients or drop shadows |
+| RD15 | Medium | A title or subtitle that states a finding (a peak, a trend, a number) must be a measure so it updates with the data, for example `"GPA gain peaks at " & [Peak Band]`. If it cannot be a measure, use a plain descriptive title such as "Avg GPA Change by Weekly GenAI Hours". Never type a finding or number into a title |
 
 ## 5. Semantic model
 

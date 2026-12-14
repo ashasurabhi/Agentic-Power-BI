@@ -121,6 +121,105 @@ table _Measures
 		displayFolder: Report
 		lineageTag: b7929031-690c-4aca-a66f-9542c9496fad
 
+	/// Average exam anxiety level.
+	measure 'Avg Anxiety Level' = AVERAGE ( Students[Anxiety Level During Exams] )
+		formatString: 0.0
+		displayFolder: Wellbeing
+		lineageTag: a7a12ec9-4124-4d5e-adc0-9d3a1277d397
+
+	/// Bar colour for the GPA by weekly GenAI hours chart: highlights the highest band.
+	measure '_GPA GenAI Hours Color' =
+			VAR ThisValue = [GPA Change]
+			VAR Peak = MAXX ( ALL ( Students[Weekly GenAI Hours Band] ), [GPA Change] )
+			RETURN
+			    IF ( ThisValue = Peak, "#13838F", "#8FC1C7" )
+		isHidden
+		displayFolder: Chart Colours
+		lineageTag: e4609b4f-5b6a-4104-ab8b-53b48734604d
+
+	/// Bar colour for the burnout by weekly GenAI hours chart: highlights the highest band.
+	measure '_Burnout GenAI Hours Color' =
+			VAR ThisValue = [High Burnout %]
+			VAR Peak = MAXX ( ALL ( Students[Weekly GenAI Hours Band] ), [High Burnout %] )
+			RETURN
+			    IF ( ThisValue = Peak, "#E07A5F", "#EDB3A3" )
+		isHidden
+		displayFolder: Chart Colours
+		lineageTag: 6cfa2059-dd83-4ba8-82fa-8e7d9ad2ff9a
+
+	/// Bar colour for the GPA by use case chart: highlights the highest use case.
+	measure '_GPA Use Case Color' =
+			VAR ThisValue = [GPA Change]
+			VAR Peak = MAXX ( ALL ( Students[Primary Use Case] ), [GPA Change] )
+			RETURN
+			    IF ( ThisValue = Peak, "#13838F", "#8FC1C7" )
+		isHidden
+		displayFolder: Chart Colours
+		lineageTag: 2e5b5832-5274-456d-80b8-aef87c5d72fb
+
+	/// Bar colour for the GPA by traditional study hours chart: highlights the highest band.
+	measure '_GPA Study Hours Color' =
+			VAR ThisValue = [GPA Change]
+			VAR Peak = MAXX ( ALL ( Students[Traditional Study Hours Band] ), [GPA Change] )
+			RETURN
+			    IF ( ThisValue = Peak, "#13838F", "#8FC1C7" )
+		isHidden
+		displayFolder: Chart Colours
+		lineageTag: 52fe1b1a-5cff-40ee-a11a-3a3393057b08
+
+	/// Subtitle for the GPA by weekly GenAI hours chart: names the band with the highest GPA change.
+	measure '_GenAI GPA Subtitle' =
+			VAR PeakBand =
+			    MAXX (
+			        TOPN ( 1, ALL ( Students[Weekly GenAI Hours Band] ), [GPA Change] ),
+			        Students[Weekly GenAI Hours Band]
+			    )
+			RETURN
+			    "GPA gain peaks at " & PeakBand & " hours"
+		isHidden
+		displayFolder: Chart Titles
+		lineageTag: 77232c39-44a0-4223-aa1b-5830a98ae4ca
+
+	/// Subtitle for the burnout by weekly GenAI hours chart: names the band with the highest high burnout share.
+	measure '_GenAI Burnout Subtitle' =
+			VAR PeakBand =
+			    MAXX (
+			        TOPN ( 1, ALL ( Students[Weekly GenAI Hours Band] ), [High Burnout %] ),
+			        Students[Weekly GenAI Hours Band]
+			    )
+			VAR PeakShare =
+			    CALCULATE ( [High Burnout %], Students[Weekly GenAI Hours Band] = PeakBand )
+			RETURN
+			    "Burnout risk is highest at " & PeakBand & " hours (" & FORMAT ( PeakShare, "0.0%" ) & ")"
+		isHidden
+		displayFolder: Chart Titles
+		lineageTag: 458576af-72c3-4ac4-9bd7-c0d5b4710095
+
+	/// Subtitle for the policy table: names the policy with the highest exam anxiety.
+	measure '_Policy Anxiety Subtitle' =
+			VAR PeakPolicy =
+			    MAXX (
+			        TOPN ( 1, ALL ( Students[Institutional Policy] ), [Avg Anxiety Level] ),
+			        Students[Institutional Policy]
+			    )
+			VAR PeakAnxiety =
+			    CALCULATE ( [Avg Anxiety Level], Students[Institutional Policy] = PeakPolicy )
+			RETURN
+			    "Exam anxiety is highest under " & PeakPolicy & " (" & FORMAT ( PeakAnxiety, "0.0" ) & ")"
+		isHidden
+		displayFolder: Chart Titles
+		lineageTag: 6ff3da18-03b8-4920-b5fb-551e1222b25b
+
+	/// Row colour for the policy table: highlights the policy with the highest exam anxiety.
+	measure '_Policy Row Color' =
+			VAR ThisValue = [Avg Anxiety Level]
+			VAR Peak = MAXX ( ALL ( Students[Institutional Policy] ), [Avg Anxiety Level] )
+			RETURN
+			    IF ( ThisValue = Peak, "#F7DED7", "#FFFFFF" )
+		isHidden
+		displayFolder: Chart Colours
+		lineageTag: be9a5eba-6c6c-41eb-a014-fff67a3c22e7
+
 	column Placeholder
 		isHidden
 		lineageTag: b941617a-7497-4de2-8e77-4e9b7370cf89

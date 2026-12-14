@@ -145,15 +145,59 @@ table Students
 
 		annotation SummarizationSetBy = User
 
+	column 'Weekly GenAI Hours Band'
+		dataType: string
+		lineageTag: 0f71e877-85e3-4009-a14d-512a2ee102ab
+		summarizeBy: none
+		sourceColumn: Weekly_GenAI_Hours_Band
+		sortByColumn: 'Weekly GenAI Hours Band Order'
+
+		annotation SummarizationSetBy = User
+
+	column 'Weekly GenAI Hours Band Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bfd00fab-6a7e-4ad0-b25e-cf4c6ea17a4e
+		summarizeBy: none
+		sourceColumn: Weekly_GenAI_Hours_Band_Order
+
+		annotation SummarizationSetBy = User
+
+	column 'Traditional Study Hours Band'
+		dataType: string
+		lineageTag: 2ee80a87-d22c-4ab1-b83b-09c85bcc3e5b
+		summarizeBy: none
+		sourceColumn: Traditional_Study_Hours_Band
+		sortByColumn: 'Traditional Study Hours Band Order'
+
+		annotation SummarizationSetBy = User
+
+	column 'Traditional Study Hours Band Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 13e7fc71-1136-48a9-b043-2684772e9acd
+		summarizeBy: none
+		sourceColumn: Traditional_Study_Hours_Band_Order
+
+		annotation SummarizationSetBy = User
+
 	partition Students = m
 		mode: import
 		source =
 				let
 				  Source = Csv.Document(File.Contents(pDataFolder & "ai_student_impact_dataset.csv"), [Delimiter = ",", Columns = 16, QuoteStyle = QuoteStyle.None]),
 				  #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				  #"Set Column Data Types" = Table.TransformColumnTypes(#"Promoted Headers", {{"Student_ID", Int64.Type}, {"Major_Category", type text}, {"Year_of_Study", type text}, {"Pre_Semester_GPA", type number}, {"Weekly_GenAI_Hours", type number}, {"Primary_Use_Case", type text}, {"Prompt_Engineering_Skill", type text}, {"Tool_Diversity", Int64.Type}, {"Paid_Subscription", type logical}, {"Traditional_Study_Hours", type number}, {"Perceived_AI_Dependency", Int64.Type}, {"Institutional_Policy", type text}, {"Anxiety_Level_During_Exams", Int64.Type}, {"Post_Semester_GPA", type number}, {"Skill_Retention_Score", type number}, {"Burnout_Risk_Level", type text}}, "en-US")
+				  #"Set Column Data Types" = Table.TransformColumnTypes(#"Promoted Headers", {{"Student_ID", Int64.Type}, {"Major_Category", type text}, {"Year_of_Study", type text}, {"Pre_Semester_GPA", type number}, {"Weekly_GenAI_Hours", type number}, {"Primary_Use_Case", type text}, {"Prompt_Engineering_Skill", type text}, {"Tool_Diversity", Int64.Type}, {"Paid_Subscription", type logical}, {"Traditional_Study_Hours", type number}, {"Perceived_AI_Dependency", Int64.Type}, {"Institutional_Policy", type text}, {"Anxiety_Level_During_Exams", Int64.Type}, {"Post_Semester_GPA", type number}, {"Skill_Retention_Score", type number}, {"Burnout_Risk_Level", type text}}, "en-US"),
+				  #"Cleaned Use Case Labels" = Table.TransformColumns(#"Set Column Data Types", {{"Primary_Use_Case", each Text.Replace(Text.Replace(_, "/", " and "), "_", " "), type text}}),
+				  #"Cleaned Policy Labels" = Table.TransformColumns(#"Cleaned Use Case Labels", {{"Institutional_Policy", each Record.Field([Allowed_With_Citation = "With Citation", Actively_Encouraged = "Encouraged", Strict_Ban = "Strict Ban"], _), type text}}),
+				  #"Added Weekly GenAI Hours Band" = Table.AddColumn(#"Cleaned Policy Labels", "Weekly_GenAI_Hours_Band", each if [Weekly_GenAI_Hours] < 2 then "0–2" else if [Weekly_GenAI_Hours] < 5 then "2–5" else if [Weekly_GenAI_Hours] < 10 then "5–10" else if [Weekly_GenAI_Hours] < 20 then "10–20" else "20+", type text),
+				  #"Added Weekly GenAI Hours Band Order" = Table.AddColumn(#"Added Weekly GenAI Hours Band", "Weekly_GenAI_Hours_Band_Order", each if [Weekly_GenAI_Hours] < 2 then 1 else if [Weekly_GenAI_Hours] < 5 then 2 else if [Weekly_GenAI_Hours] < 10 then 3 else if [Weekly_GenAI_Hours] < 20 then 4 else 5, Int64.Type),
+				  #"Added Traditional Study Hours Band" = Table.AddColumn(#"Added Weekly GenAI Hours Band Order", "Traditional_Study_Hours_Band", each if [Traditional_Study_Hours] < 2 then "0–2" else if [Traditional_Study_Hours] < 5 then "2–5" else if [Traditional_Study_Hours] < 10 then "5–10" else if [Traditional_Study_Hours] < 20 then "10–20" else "20+", type text),
+				  #"Added Traditional Study Hours Band Order" = Table.AddColumn(#"Added Traditional Study Hours Band", "Traditional_Study_Hours_Band_Order", each if [Traditional_Study_Hours] < 2 then 1 else if [Traditional_Study_Hours] < 5 then 2 else if [Traditional_Study_Hours] < 10 then 3 else if [Traditional_Study_Hours] < 20 then 4 else 5, Int64.Type)
 				in
-				  #"Set Column Data Types"
+				  #"Added Traditional Study Hours Band Order"
 
 	annotation PBI_ResultType = Table
 
