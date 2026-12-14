@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "AI impact on students"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a84a9152-5c0c-4a45-a14e-fe4349f12105"
+  }
+}

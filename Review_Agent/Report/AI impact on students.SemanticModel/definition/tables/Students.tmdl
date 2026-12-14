@@ -1,0 +1,159 @@
+table Students
+	lineageTag: 1afe34e7-0e88-424b-97cb-30dc964c29f5
+
+	column 'Student Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 983d9c13-43f3-4fa3-9848-d8d8151dc3b9
+		summarizeBy: none
+		sourceColumn: Student_ID
+
+		annotation SummarizationSetBy = User
+
+	column 'Major Category'
+		dataType: string
+		lineageTag: 2f6d076d-1520-428c-90b1-8ee7ab6fd964
+		summarizeBy: none
+		sourceColumn: Major_Category
+
+		annotation SummarizationSetBy = User
+
+	column 'Year of Study'
+		dataType: string
+		lineageTag: a7be1bbb-26ee-40d3-8752-6236ab82b223
+		summarizeBy: none
+		sourceColumn: Year_of_Study
+
+		annotation SummarizationSetBy = User
+
+	column 'Pre Semester GPA'
+		dataType: double
+		lineageTag: 78f09f51-d9e2-42ec-9f17-821756b83f07
+		summarizeBy: none
+		sourceColumn: Pre_Semester_GPA
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Weekly GenAI Hours'
+		dataType: double
+		lineageTag: 75fe6301-8174-4979-bb1a-306d40c65d13
+		summarizeBy: none
+		sourceColumn: Weekly_GenAI_Hours
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Primary Use Case'
+		dataType: string
+		lineageTag: 7040da3b-eb30-4dde-b533-25b9f9347b43
+		summarizeBy: none
+		sourceColumn: Primary_Use_Case
+
+		annotation SummarizationSetBy = User
+
+	column 'Prompt Engineering Skill'
+		dataType: string
+		lineageTag: 7969096a-b9f6-40a8-a151-57c54a9517af
+		summarizeBy: none
+		sourceColumn: Prompt_Engineering_Skill
+
+		annotation SummarizationSetBy = User
+
+	column 'Tool Diversity'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0103e1a9-0862-423f-80fd-cc8607af0f37
+		summarizeBy: none
+		sourceColumn: Tool_Diversity
+
+		annotation SummarizationSetBy = User
+
+	column 'Paid Subscription'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 658c5a3c-8c03-44dc-9481-3f4b2c072632
+		summarizeBy: none
+		sourceColumn: Paid_Subscription
+
+		annotation SummarizationSetBy = User
+
+	column 'Traditional Study Hours'
+		dataType: double
+		lineageTag: 08f4c7cd-784e-40ac-8f9d-0c6a118e5ca2
+		summarizeBy: none
+		sourceColumn: Traditional_Study_Hours
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Perceived AI Dependency'
+		dataType: int64
+		formatString: 0
+		lineageTag: 169df0a3-71ae-478c-912f-a9b9d58a24d4
+		summarizeBy: none
+		sourceColumn: Perceived_AI_Dependency
+
+		annotation SummarizationSetBy = User
+
+	column 'Institutional Policy'
+		dataType: string
+		lineageTag: 30793fa5-3eff-4320-8fe0-c53e770e3c38
+		summarizeBy: none
+		sourceColumn: Institutional_Policy
+
+		annotation SummarizationSetBy = User
+
+	column 'Anxiety Level During Exams'
+		dataType: int64
+		formatString: 0
+		lineageTag: 520dfbde-db43-4198-95f4-68f3503510fd
+		summarizeBy: none
+		sourceColumn: Anxiety_Level_During_Exams
+
+		annotation SummarizationSetBy = User
+
+	column 'Post Semester GPA'
+		dataType: double
+		lineageTag: 3aa2b067-b866-4afe-bf28-b3edf30badf5
+		summarizeBy: none
+		sourceColumn: Post_Semester_GPA
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Skill Retention Score'
+		dataType: double
+		lineageTag: b8e0d925-bc0d-4efc-8e05-b4f02a491cad
+		summarizeBy: none
+		sourceColumn: Skill_Retention_Score
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Burnout Risk Level'
+		dataType: string
+		lineageTag: 9da47a87-89b3-47d9-b2bd-6024181052b5
+		summarizeBy: none
+		sourceColumn: Burnout_Risk_Level
+
+		annotation SummarizationSetBy = User
+
+	partition Students = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents(pDataFolder & "ai_student_impact_dataset.csv"), [Delimiter = ",", Columns = 16, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Set Column Data Types" = Table.TransformColumnTypes(#"Promoted Headers", {{"Student_ID", Int64.Type}, {"Major_Category", type text}, {"Year_of_Study", type text}, {"Pre_Semester_GPA", type number}, {"Weekly_GenAI_Hours", type number}, {"Primary_Use_Case", type text}, {"Prompt_Engineering_Skill", type text}, {"Tool_Diversity", Int64.Type}, {"Paid_Subscription", type logical}, {"Traditional_Study_Hours", type number}, {"Perceived_AI_Dependency", Int64.Type}, {"Institutional_Policy", type text}, {"Anxiety_Level_During_Exams", Int64.Type}, {"Post_Semester_GPA", type number}, {"Skill_Retention_Score", type number}, {"Burnout_Risk_Level", type text}}, "en-US")
+				in
+				  #"Set Column Data Types"
+
+	annotation PBI_ResultType = Table
+

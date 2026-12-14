@@ -1,0 +1,21 @@
+table 'Refresh Log'
+	lineageTag: 04d2ee12-35ac-43b3-b7e9-5dd54a321bfd
+
+	column 'Refreshed At'
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 78901806-e1d8-4d6f-9b4b-d0a50a2c3dee
+		summarizeBy: none
+		sourceColumn: Refreshed At
+
+	partition 'Refresh Log' = m
+		mode: import
+		source =
+				let
+				  #"Captured Refresh Time" = #table(type table [#"Refreshed At" = datetime], {{DateTime.LocalNow()}})
+				in
+				  #"Captured Refresh Time"
+
+	annotation PBI_ResultType = Table
+

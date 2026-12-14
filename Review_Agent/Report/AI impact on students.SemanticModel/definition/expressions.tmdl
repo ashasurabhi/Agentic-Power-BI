@@ -1,0 +1,5 @@
+expression pDataFolder = "C:\Agentic-Power-BI\Review_Agent\Data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7bc4795a-67ac-41e2-90bd-7d899eb3bc5a
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,134 @@
+table _Measures
+	lineageTag: 3a0e1c06-0e3d-46ab-b1d8-ed20bc4dde04
+
+	/// Number of students in the current selection.
+	measure 'Total Students' = COUNTROWS ( Students )
+		formatString: #,0
+		displayFolder: Students
+		lineageTag: d8adeef6-3b1e-49fc-bc69-9fd2a88888e9
+
+	/// Caption under the Students card.
+	measure '_Students Caption' =
+			DISTINCTCOUNT ( Students[Major Category] ) & " majors, "
+			    & DISTINCTCOUNT ( Students[Year of Study] ) & " study years"
+		isHidden
+		displayFolder: Students
+		lineageTag: 3fe989d5-7d10-4bba-a254-4db415ae0721
+
+	/// Average GPA before the semester.
+	measure 'Avg Pre Semester GPA' = AVERAGE ( Students[Pre Semester GPA] )
+		formatString: 0.00
+		displayFolder: Academic Performance
+		lineageTag: 6b5cd6de-ec70-44cf-ab30-85d66e320aa9
+
+	/// Average GPA after the semester.
+	measure 'Avg Post Semester GPA' = AVERAGE ( Students[Post Semester GPA] )
+		formatString: 0.00
+		displayFolder: Academic Performance
+		lineageTag: 32d41a13-5ab6-4e0e-81d2-66e3688acfe8
+
+	/// Average post semester GPA minus average pre semester GPA.
+	measure 'GPA Change' = [Avg Post Semester GPA] - [Avg Pre Semester GPA]
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Academic Performance
+		lineageTag: b5d021f3-30d8-4158-86f2-eef67ed6547f
+
+	/// Direction arrow for the GPA card.
+	measure '_GPA Change Arrow' =
+			VAR Change = [GPA Change]
+			RETURN
+			    SWITCH ( TRUE (), Change > 0, "▲", Change < 0, "▼", "►" )
+		isHidden
+		displayFolder: Academic Performance
+		lineageTag: 2b3257b1-f926-4e7a-998c-d5d1f2f34144
+
+	/// Caption under the post semester GPA card.
+	measure '_GPA Change Caption' =
+			FORMAT ( ABS ( [GPA Change] ), "0.00" ) & " vs "
+			    & FORMAT ( [Avg Pre Semester GPA], "0.00" ) & " pre sem"
+		isHidden
+		displayFolder: Academic Performance
+		lineageTag: 939d5812-3316-4ae7-991b-e38eb7cceea5
+
+	/// Students whose post semester GPA is above their pre semester GPA.
+	measure 'Improved GPA Students' =
+			COUNTROWS (
+			    FILTER (
+			        Students,
+			        Students[Post Semester GPA] > Students[Pre Semester GPA]
+			    )
+			)
+		formatString: #,0
+		displayFolder: Academic Performance
+		lineageTag: b61011ec-92a6-4287-9ebb-224318fa5535
+
+	/// Share of students whose GPA improved.
+	measure 'Improved GPA %' = DIVIDE ( [Improved GPA Students], [Total Students] )
+		formatString: 0.0%
+		displayFolder: Academic Performance
+		lineageTag: 48dd48b3-93a1-4ebf-898d-0e08abaf3748
+
+	/// Caption under the improved GPA card.
+	measure '_Improved GPA Caption' = "Post GPA above pre GPA"
+		isHidden
+		displayFolder: Academic Performance
+		lineageTag: 2ae6340c-121c-4538-83af-8de5d5f0b956
+
+	/// Average weekly hours spent using generative AI.
+	measure 'Avg Weekly GenAI Hours' = AVERAGE ( Students[Weekly GenAI Hours] )
+		formatString: 0.0
+		displayFolder: AI Usage
+		lineageTag: 12f9a0ba-62a7-45a8-b431-8e1acac82fc2
+
+	/// Median weekly hours spent using generative AI.
+	measure 'Median Weekly GenAI Hours' = MEDIAN ( Students[Weekly GenAI Hours] )
+		formatString: 0.0
+		displayFolder: AI Usage
+		lineageTag: 02b2b899-2fe4-4e6d-8abc-44f06c3427a3
+
+	/// Caption under the weekly hours card.
+	measure '_Median Hours Caption' = "Median " & FORMAT ( [Median Weekly GenAI Hours], "0.0" ) & " hours"
+		isHidden
+		displayFolder: AI Usage
+		lineageTag: 9f284589-38ba-4e5d-b60d-46a82b0cd134
+
+	/// Students with a high burnout risk level.
+	measure 'High Burnout Students' =
+			CALCULATE (
+			    [Total Students],
+			    KEEPFILTERS ( Students[Burnout Risk Level] = "High" )
+			)
+		formatString: #,0
+		displayFolder: Wellbeing
+		lineageTag: 96498e62-e144-4f8f-ae5a-1204139494e1
+
+	/// Share of students with a high burnout risk level.
+	measure 'High Burnout %' = DIVIDE ( [High Burnout Students], [Total Students] )
+		formatString: 0.0%
+		displayFolder: Wellbeing
+		lineageTag: 72a178da-7871-4f78-8051-f24c162740ea
+
+	/// Caption under the high burnout card.
+	measure '_High Burnout Caption' = FORMAT ( [High Burnout Students], "#,0" ) & " students"
+		isHidden
+		displayFolder: Wellbeing
+		lineageTag: ebe037d5-ce18-485b-a817-fc19a5d10a58
+
+	/// Date and time of the last data refresh, shown in the header band.
+	measure 'Last Refresh' =
+			"Last refresh "
+			    & FORMAT ( MAX ( 'Refresh Log'[Refreshed At] ), "dd mmm yyyy h:mm AM/PM" )
+		displayFolder: Report
+		lineageTag: b7929031-690c-4aca-a66f-9542c9496fad
+
+	column Placeholder
+		isHidden
+		lineageTag: b941617a-7497-4de2-8e77-4e9b7370cf89
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Placeholder", BLANK () )
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "AI impact on students"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "64f217fd-109f-4579-9483-ae6d7107f509"
+  }
+}
