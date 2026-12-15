@@ -3,10 +3,10 @@
   "name": "c4studyhoursgpa001",
   "position": {
     "x": 440,
-    "y": 472,
+    "y": 496,
     "z": 10000,
     "width": 400,
-    "height": 224,
+    "height": 200,
     "tabOrder": 10000
   },
   "visual": {

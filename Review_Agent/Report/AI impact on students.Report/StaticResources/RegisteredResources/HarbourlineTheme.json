@@ -196,6 +196,21 @@
       }
     },
     "textbox": {
+      "FilterLabel": {
+        "title": [
+          {
+            "show": true,
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 10,
+            "fontColor": {
+              "solid": {
+                "color": "#0B2545"
+              }
+            },
+            "alignment": "left"
+          }
+        ]
+      },
       "HeaderBand": {
         "border": [
           {

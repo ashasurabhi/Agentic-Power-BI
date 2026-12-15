@@ -39,7 +39,7 @@ Palette:
 | Good (on target) | Green | #2E7D32 |
 | Bad (below target) | Red | #C62828 |
 
-Fonts: Segoe UI Semibold for titles, Segoe UI for everything else. Page title 20, visual titles 12 (Segoe UI Semibold), visual subtitles 10 (Segoe UI, Slate), labels 10, KPI card values 20. Set title and subtitle sizes in the theme, not on each visual.
+Fonts: Segoe UI Semibold for titles, Segoe UI for everything else. Page title 20, visual titles 12 (Segoe UI Semibold), visual subtitles 10 (Segoe UI, Slate), labels 10, filter labels 10 (Segoe UI Semibold), KPI card values 20. Set title and subtitle sizes in the theme, not on each visual.
 
 Green and red are only for good and bad against a target, never normal series colours.
 
@@ -87,11 +87,18 @@ Theme file (Report Theme.json):
 Standard page, top to bottom:
 
 1. Header band, 64 px high, Harbour Navy, white text
-2. One row of slicers (Date, State, Store, Product)
+2. One row of filters in the pill format (RD16), for example Date, State, Store, Product
 3. One row of up to 5 KPI cards (for example Total Sales, Gross Profit, Margin %, Sales vs PY %)
 4. Main area with upto 5 large visuals (trend on the left, breakdown on the right)
 
 Spacing: 24 px outer margin, 16 px gaps between visuals.
+
+Filter format (RD16). Power BI cannot put a slicer label beside its dropdown, so build each filter as two layers:
+
+- Pill: a textbox 260 px wide and 48 px high with the theme style `FilterLabel`. It gives the white background, 6 px rounded border, and the label in Segoe UI Semibold 10, Harbour Navy, left aligned. The label text is the textbox title.
+- Dropdown: a `slicer` in Dropdown mode, 144 px wide and 48 px high, placed on top of the right side of the pill (x + 116). Header off, background off, border off, padding 8 on every side.
+- Filters sit in one row under the header band, 16 px apart. The row is 48 px high.
+- Do not use a slicer with its own header above the dropdown.
 
 Last refresh measure. If there is no Refresh Log table,  use the latest date in the report's main fact table. Pick the fact table the report is mostly about (for example Sales, Orders, Transactions, Claims) and its main business date column (the date each row happened, not a created or modified date).
 
@@ -144,7 +151,7 @@ Rules:
 
 | ID | Severity | Rule |
 | --- | --- | --- |
-| RD04 | Medium | 12 visuals or fewer per page, counting cards, slicers and shapes |
+| RD04 | Medium | 12 visuals or fewer per page, counting cards, slicers and shapes. The label textbox behind a filter (see RD16) does not count |
 | RD06 | Medium | Every chart and table has a title that says what it shows, for example "Sales by Region, This Financial Year". Cards and slicers can use their label |
 | RD08 | Medium | Every data visual has alt text, for example "Bar chart of sales by region. NSW is highest at $4.2M." |
 | RD09 | Low | Cross page slicers are synced. Interactions that make no sense are turned off |
@@ -154,6 +161,7 @@ Rules:
 | RD13 | Low | Dates as 01 Dec 2026. Financial year labels as FY27 (Jul 2026 to Jun 2027) |
 | RD14 | Low | No 3D visuals, gradients or drop shadows |
 | RD15 | Medium | A title or subtitle that states a finding (a peak, a trend, a number) must be a measure so it updates with the data, for example `"GPA gain peaks at " & [Peak Band]`. If it cannot be a measure, use a plain descriptive title such as "Avg GPA Change by Weekly GenAI Hours". Never type a finding or number into a title |
+| RD16 | Medium | Filters use the pill format: label on the left, dropdown on the right, inside one white rounded box (see Filter format below) |
 
 ## 5. Semantic model
 

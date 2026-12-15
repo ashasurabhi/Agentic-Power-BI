@@ -1,0 +1,48 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.3.1/schema.json",
+  "name": "f4a2b8c3d0e5197b6c28",
+  "displayName": "DT Student Profile",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visibility": "HiddenInViewMode",
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "Filter9b3d1f4a62c7e05d8a13",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Students"
+              }
+            },
+            "Property": "Student Key"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "Pod",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "Param_Filter9b3d1f4a62c7e05d8a13",
+        "boundFilter": "Filter9b3d1f4a62c7e05d8a13",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Students"
+              }
+            },
+            "Property": "Student Key"
+          }
+        }
+      }
+    ]
+  }
+}

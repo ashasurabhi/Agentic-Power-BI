@@ -183,6 +183,52 @@ table Students
 
 		annotation SummarizationSetBy = User
 
+	column 'Flag High Burnout' = IF ( Students[Burnout Risk Level] = "High", 1, 0 )
+		dataType: int64
+		formatString: """⬤"";""⬤"";"""""
+		lineageTag: 1468f0d0-fc3b-4d8e-888a-42d9431bce1b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Flag Low Study' = IF ( Students[Traditional Study Hours] < [Low Study Hours Threshold], 1, 0 )
+		dataType: int64
+		formatString: """⬤"";""⬤"";"""""
+		lineageTag: a67a3ff8-c418-41fa-93df-e6afce5c4ed7
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Flag Hollow Gains' =
+			IF (
+				    Students[Skill Retention Score] < [Low Retention Threshold]
+				        && Students[Post Semester GPA] > Students[Pre Semester GPA],
+				    1,
+				    0
+				)
+		dataType: int64
+		formatString: """⬤"";""⬤"";"""""
+		lineageTag: b0ceac6d-6fff-4629-a3d7-f47f30aced92
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Flag High Dependency' = IF ( Students[Perceived AI Dependency] >= [High Dependency Threshold], 1, 0 )
+		dataType: int64
+		formatString: """⬤"";""⬤"";"""""
+		lineageTag: f4dcaec6-40de-4d4f-bfb0-712fb4c7ff69
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Risk Flag Count' = Students[Flag High Burnout] + Students[Flag Low Study] + Students[Flag Hollow Gains] + Students[Flag High Dependency]
+		dataType: int64
+		formatString: 0
+		lineageTag: fe83cd55-f059-4b98-a354-94824ffc1a0f
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
 	partition Students = m
 		mode: import
 		source =

@@ -16,6 +16,7 @@ annotation PBI_ProTooling = ["DevMode"]
 ref table Students
 ref table 'Refresh Log'
 ref table _Measures
+ref table 'Profile Metric'
 
 ref cultureInfo en-AU
 

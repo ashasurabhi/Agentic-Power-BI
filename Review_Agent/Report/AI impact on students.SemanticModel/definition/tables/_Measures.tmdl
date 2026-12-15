@@ -220,6 +220,248 @@ table _Measures
 		displayFolder: Chart Colours
 		lineageTag: be9a5eba-6c6c-41eb-a014-fff67a3c22e7
 
+	/// Hours of traditional study per week below which a student is flagged.
+	measure 'Low Study Hours Threshold' = 5
+		formatString: 0
+		isHidden
+		displayFolder: Risk Thresholds
+		lineageTag: 5c2290a5-9ae9-4408-8271-fc9c92c48b6d
+
+	/// Skill retention score below which a GPA gain is flagged as hollow.
+	measure 'Low Retention Threshold' = 60
+		formatString: 0
+		isHidden
+		displayFolder: Risk Thresholds
+		lineageTag: 6632b2e4-49d8-4bcf-9752-a62bdf566635
+
+	/// Self rated AI dependency at or above which a student is flagged.
+	measure 'High Dependency Threshold' = 7
+		formatString: 0
+		isHidden
+		displayFolder: Risk Thresholds
+		lineageTag: 56d8b006-154d-4c60-8803-fafa8a465f32
+
+	/// Number of risk flags at or above which a student is a priority for outreach.
+	measure 'Multi Flag Threshold' = 2
+		formatString: 0
+		isHidden
+		displayFolder: Risk Thresholds
+		lineageTag: 47464818-375d-4ed2-b274-899d0ae5db89
+
+	/// Number of students studying under the weekly hours threshold.
+	measure 'Low Study Students' = SUM ( Students[Flag Low Study] )
+		formatString: #,0
+		displayFolder: Risk
+		lineageTag: a2559762-e01e-4cae-994b-c55b14c4ff41
+
+	/// Share of students flagged as low study.
+	measure 'Low Study %' = DIVIDE ( [Low Study Students], [Total Students] )
+		formatString: 0.0%
+		displayFolder: Risk
+		lineageTag: a095fda8-8b3c-4e59-97b1-07d0198ee87e
+
+	/// Number of students whose GPA went up but skill retention is below the threshold.
+	measure 'Hollow Gains Students' = SUM ( Students[Flag Hollow Gains] )
+		formatString: #,0
+		displayFolder: Risk
+		lineageTag: e9322979-7809-4e32-bb60-2df09251226e
+
+	/// Share of students flagged as hollow gains.
+	measure 'Hollow Gains %' = DIVIDE ( [Hollow Gains Students], [Total Students] )
+		formatString: 0.0%
+		displayFolder: Risk
+		lineageTag: de6e509d-ffd8-4ca3-a6a3-07a6195a570f
+
+	/// Number of students with self rated AI dependency at or above the threshold.
+	measure 'High Dependency Students' = SUM ( Students[Flag High Dependency] )
+		formatString: #,0
+		displayFolder: Risk
+		lineageTag: 15b8ef2b-3196-41f5-b899-49749ab14fc3
+
+	/// Share of students flagged as high dependency.
+	measure 'High Dependency %' = DIVIDE ( [High Dependency Students], [Total Students] )
+		formatString: 0.0%
+		displayFolder: Risk
+		lineageTag: 1bcaf86b-198c-4903-b989-a19bead7d804
+
+	/// Students with at least the threshold number of risk flags.
+	measure 'Multi Flag Students' =
+			VAR MinFlags = [Multi Flag Threshold]
+			RETURN
+			    CALCULATE (
+			        [Total Students],
+			        KEEPFILTERS ( Students[Risk Flag Count] >= MinFlags )
+			    )
+		formatString: #,0
+		displayFolder: Risk
+		lineageTag: b1c64ca9-3041-4192-9d34-a3d6437cb216
+
+	/// Share of students with at least the threshold number of risk flags.
+	measure 'Multi Flag %' = DIVIDE ( [Multi Flag Students], [Total Students] )
+		formatString: 0.0%
+		displayFolder: Risk
+		lineageTag: 6d5eef46-563c-4721-b26b-35b577188de5
+
+	/// Average skill retention score.
+	measure 'Avg Skill Retention Score' = AVERAGE ( Students[Skill Retention Score] )
+		formatString: 0.0
+		displayFolder: Academic Performance
+		lineageTag: c24e09c7-cdd0-498d-aa87-16e8379e8960
+
+	/// Average self rated AI dependency.
+	measure 'Avg AI Dependency' = AVERAGE ( Students[Perceived AI Dependency] )
+		formatString: 0.0
+		displayFolder: AI Usage
+		lineageTag: 2f4ec07a-3ca6-4d45-a368-02b55fcaed78
+
+	/// Average weekly hours of traditional study.
+	measure 'Avg Traditional Study Hours' = AVERAGE ( Students[Traditional Study Hours] )
+		formatString: 0.0
+		displayFolder: Academic Performance
+		lineageTag: ece03f57-9c62-45f3-be3a-c1133027e239
+
+	/// Caption under the high burnout card on the risk page.
+	measure '_High Burnout Share Caption' = FORMAT ( [High Burnout %], "0.0%" ) & " · burnout level is High"
+		isHidden
+		displayFolder: Card Captions
+		lineageTag: 7f1ed992-a116-4cb7-9a5e-bdb19184258f
+
+	/// Caption under the low traditional study card.
+	measure '_Low Study Caption' = FORMAT ( [Low Study %], "0.0%" ) & " · under " & [Low Study Hours Threshold] & " study hrs/wk"
+		isHidden
+		displayFolder: Card Captions
+		lineageTag: 91736fb8-e4c3-492b-b54b-41b7d587ec1c
+
+	/// Caption under the hollow gains card.
+	measure '_Hollow Gains Caption' = FORMAT ( [Hollow Gains %], "0.0%" ) & " · retention under " & [Low Retention Threshold]
+		isHidden
+		displayFolder: Card Captions
+		lineageTag: b845ef95-564f-4c31-be49-38b10d555dd5
+
+	/// Caption under the high AI dependency card.
+	measure '_High Dependency Caption' = FORMAT ( [High Dependency %], "0.0%" ) & " · dependency " & [High Dependency Threshold] & " or more"
+		isHidden
+		displayFolder: Card Captions
+		lineageTag: 67beacb3-34ed-485c-b2e2-1fde493f020e
+
+	/// Caption under the multiple risk flags card.
+	measure '_Multi Flag Caption' = FORMAT ( [Multi Flag %], "0.0%" ) & " · priority for outreach"
+		isHidden
+		displayFolder: Card Captions
+		lineageTag: f2bf8ab8-cd7e-4c9a-ba27-651d59108c22
+
+	/// Caption comparing the student to the cohort average (genai hours).
+	measure '_GenAI Hours Cohort Caption' = "Cohort average " & FORMAT ( CALCULATE ( [Avg Weekly GenAI Hours], ALL ( Students ) ), "0.0" )
+		isHidden
+		displayFolder: Card Captions
+		lineageTag: 581e75c7-9289-4073-b5e3-45956269393d
+
+	/// Caption comparing the student to the cohort average (study hours).
+	measure '_Study Hours Cohort Caption' = "Cohort average " & FORMAT ( CALCULATE ( [Avg Traditional Study Hours], ALL ( Students ) ), "0.0" )
+		isHidden
+		displayFolder: Card Captions
+		lineageTag: 62cc6e9a-2dbb-4f84-9fb4-b8a61af5c8da
+
+	/// Caption comparing the student to the cohort average (retention).
+	measure '_Retention Cohort Caption' = "Cohort average " & FORMAT ( CALCULATE ( [Avg Skill Retention Score], ALL ( Students ) ), "0.0" )
+		isHidden
+		displayFolder: Card Captions
+		lineageTag: 2991e4db-742e-4d7c-8758-15bd20ba5105
+
+	/// Caption comparing the student to the cohort average (dependency).
+	measure '_Dependency Cohort Caption' = "Cohort average " & FORMAT ( CALCULATE ( [Avg AI Dependency], ALL ( Students ) ), "0.0" )
+		isHidden
+		displayFolder: Card Captions
+		lineageTag: 0000ba96-db8f-4199-9c34-595dcc3125ac
+
+	/// Caption comparing the student to the cohort average (anxiety).
+	measure '_Anxiety Cohort Caption' = "Cohort average " & FORMAT ( CALCULATE ( [Avg Anxiety Level], ALL ( Students ) ), "0.0" )
+		isHidden
+		displayFolder: Card Captions
+		lineageTag: a74a48eb-7a05-4828-9fee-d7f22f75f13e
+
+	/// Bar colour for the risk flag count chart: coral at or above the flag threshold.
+	measure '_Risk Flag Count Color' = IF ( MAX ( Students[Risk Flag Count] ) >= [Multi Flag Threshold], "#E07A5F", "#8FC1C7" )
+		isHidden
+		displayFolder: Chart Colours
+		lineageTag: 80e7a8f3-6286-4790-b64c-510ee43cba9d
+
+	/// Bar colour for the multiple flags by major chart: highlights the highest major.
+	measure '_Multi Flag Major Color' =
+			VAR ThisValue = [Multi Flag %]
+			VAR Peak = MAXX ( ALL ( Students[Major Category] ), [Multi Flag %] )
+			RETURN
+			    IF ( ThisValue = Peak, "#E07A5F", "#EDB3A3" )
+		isHidden
+		displayFolder: Chart Colours
+		lineageTag: 062b5f08-81f7-442b-ae7b-f76e7250f6c9
+
+	/// Subtitle for the risk flag count chart.
+	measure '_Risk Flags Subtitle' = FORMAT ( [Multi Flag Students], "#,0" ) & " students (" & FORMAT ( [Multi Flag %], "0.0%" ) & ") carry " & [Multi Flag Threshold] & " or more risk flags"
+		isHidden
+		displayFolder: Chart Titles
+		lineageTag: d7570087-27fc-41fc-be45-f4bbe3f604e0
+
+	/// Subtitle for the multiple flags by major chart: names the highest major.
+	measure '_Multi Flag Major Subtitle' =
+			VAR PeakMajor =
+			    MAXX (
+			        TOPN ( 1, ALL ( Students[Major Category] ), [Multi Flag %] ),
+			        Students[Major Category]
+			    )
+			VAR PeakShare =
+			    CALCULATE ( [Multi Flag %], Students[Major Category] = PeakMajor )
+			RETURN
+			    PeakMajor & " has the highest share (" & FORMAT ( PeakShare, "0.0%" ) & ")"
+		isHidden
+		displayFolder: Chart Titles
+		lineageTag: c007b1d3-3c5e-4cab-8854-d25ca16c6e73
+
+	/// Student value as a share of the cohort average, for the selected profile metric.
+	measure '_Student vs Cohort Index' =
+			VAR Metric = SELECTEDVALUE ( 'Profile Metric'[Metric] )
+			VAR StudentValue =
+			    SWITCH (
+			        Metric,
+			        "Post GPA", [Avg Post Semester GPA],
+			        "Weekly GenAI hours", [Avg Weekly GenAI Hours],
+			        "Traditional study hours", [Avg Traditional Study Hours],
+			        "Skill retention", [Avg Skill Retention Score],
+			        "AI dependency", [Avg AI Dependency],
+			        "Exam anxiety", [Avg Anxiety Level]
+			    )
+			VAR CohortValue =
+			    CALCULATE (
+			        SWITCH (
+			            Metric,
+			            "Post GPA", [Avg Post Semester GPA],
+			            "Weekly GenAI hours", [Avg Weekly GenAI Hours],
+			            "Traditional study hours", [Avg Traditional Study Hours],
+			            "Skill retention", [Avg Skill Retention Score],
+			            "AI dependency", [Avg AI Dependency],
+			            "Exam anxiety", [Avg Anxiety Level]
+			        ),
+			        ALL ( Students )
+			    )
+			RETURN
+			    DIVIDE ( StudentValue, CohortValue )
+		formatString: 0%
+		isHidden
+		displayFolder: Student Profile
+		lineageTag: 747d199c-302f-41a9-8779-989d5e25fa1e
+
+	/// Subtitle for the watchlist table.
+	measure '_Watchlist Subtitle' = FORMAT ( [Multi Flag Students], "#,0" ) & " students with " & [Multi Flag Threshold] & " or more flags. Right-click a student, then choose Drill through."
+		isHidden
+		displayFolder: Chart Titles
+		lineageTag: 715ce330-29c2-4b2a-9405-6b544d5a46f1
+
+	/// Constant red used for the risk flag markers in tables.
+	measure '_Flag Marker Color' = "#C62828"
+		isHidden
+		displayFolder: Chart Colours
+		lineageTag: f8bda3c5-5be0-4adc-8c69-2794998d623b
+
 	column Placeholder
 		isHidden
 		lineageTag: b941617a-7497-4de2-8e77-4e9b7370cf89

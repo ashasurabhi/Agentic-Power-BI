@@ -1,0 +1,40 @@
+table 'Profile Metric'
+	lineageTag: 6502667e-9ad7-4c93-b2aa-a423d1b64fed
+
+	column Metric
+		dataType: string
+		lineageTag: 1ff3e4b0-84c3-4919-bd9f-ff47a0a0614c
+		summarizeBy: none
+		sourceColumn: [Metric]
+		sortByColumn: 'Metric Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4888cbb0-b4e1-45aa-9b12-388cc775ea89
+		summarizeBy: none
+		sourceColumn: [Metric Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Profile Metric' = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Metric", STRING,
+				    "Metric Order", INTEGER,
+				    {
+				        { "Post GPA", 1 },
+				        { "Weekly GenAI hours", 2 },
+				        { "Traditional study hours", 3 },
+				        { "Skill retention", 4 },
+				        { "AI dependency", 5 },
+				        { "Exam anxiety", 6 }
+				    }
+				)
+
+	annotation PBI_Id = d56a21de043144399c49924eaa0ad1a2
+
